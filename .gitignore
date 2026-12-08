@@ -1,0 +1,7 @@
+.superpowers/
+Ziele.xcodeproj/
+App/Info.plist
+.build/
+DerivedData/
+*.xcuserstate
+.DS_Store

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Onboarding – Prototyp v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#FFFFFF; --text:#111111; --sec:#3A3A38; --muted:#6B6B68; --surface:#F5F5F3; --border:#E6E6E3; --chip:#D6D6D2; --track:#DEDEDA; --fill:#111111; --on:#FFFFFF; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#EDEDEA; font-family:Inter, sans-serif; color:var(--text); display:flex; gap:40px; padding:32px; align-items:flex-start; justify-content:center; flex-wrap:wrap; }
+  .side { width:300px; font-size:14px; line-height:1.5; color:var(--sec); }
+  .side h2 { font-size:20px; color:var(--text); margin:0 0 8px; }
+  .side ol { padding-left:18px; } .side li { margin:6px 0; cursor:pointer; } .side li.on { color:var(--text); font-weight:700; }
+  .side .note { margin-top:14px; padding:12px; background:#fff; border-radius:10px; font-size:13px; }
+  .phone { width:390px; height:844px; background:var(--bg); border-radius:48px; box-shadow:0 0 0 10px #111, 0 30px 60px rgba(0,0,0,.25); overflow:hidden; position:relative; }
+  .status { height:54px; display:flex; justify-content:space-between; align-items:center; padding:0 32px; font-weight:600; font-size:15px; }
+  .screen { position:absolute; top:54px; left:0; right:0; bottom:0; padding:8px 24px 28px; display:none; flex-direction:column; }
+  .screen.on { display:flex; animation:in .35s ease; }
+  @keyframes in { from { opacity:0; transform:translateX(24px);} to { opacity:1; transform:none; } }
+  .top { display:flex; align-items:center; gap:12px; height:44px; flex:none; }
+  .back { font-size:22px; color:var(--muted); cursor:pointer; width:24px; }
+  .bars { flex:1; display:flex; gap:5px; } .bars span { flex:1; height:4px; border-radius:2px; background:var(--track); } .bars span.done { background:var(--fill); }
+  .count { font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); white-space:nowrap; }
+  h1 { font-size:32px; font-weight:800; letter-spacing:-1px; line-height:1.08; margin:18px 0 10px; }
+  h3 { font-size:20px; font-weight:700; margin:22px 0 4px; letter-spacing:-.3px; }
+  .help { font-size:16px; color:var(--sec); line-height:1.45; margin:0; }
+  .small { font-size:14px; color:var(--sec); line-height:1.45; margin:0; }
+  .label { font-family:'JetBrains Mono'; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .grow { flex:1; overflow:auto; margin:0 -24px; padding:0 24px; }
+  .btn { height:54px; border-radius:12px; background:var(--fill); color:var(--on); font-weight:700; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; position:relative; overflow:hidden; flex:none; margin-top:12px; }
+  .btn.ghost { background:none; color:var(--sec); font-weight:500; height:40px; margin-top:4px; }
+  textarea { width:100%; border:none; border-bottom:1.5px solid var(--text); font:400 17px/1.45 Inter; resize:none; padding:8px 0; outline:none; color:var(--text); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chip { border:1.5px solid var(--chip); border-radius:16px; padding:7px 12px; font-size:14px; cursor:pointer; }
+  .chip:hover, .chip.on { border-color:var(--text); } .chip.on { background:var(--fill); color:var(--on); }
+  .row { display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--border); font-size:16px; }
+  .num { font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); width:22px; }
+  .plus { width:26px; height:26px; border:1.5px solid var(--chip); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--sec); flex:none; }
+  .card { background:var(--surface); border-radius:10px; padding:14px 16px; margin-top:10px; }
+  .goal { font-weight:700; font-size:18px; }
+  .goalhead { font-size:30px; font-weight:800; letter-spacing:-1px; line-height:1.1; margin:14px 0 2px; }
+  .measure { display:flex; align-items:baseline; gap:10px; margin-top:10px; }
+  .field { min-width:70px; border-bottom:2px solid var(--text); font-family:'JetBrains Mono'; font-size:26px; text-align:center; padding:0 6px; outline:none; }
+  .unit { border-bottom:2px solid var(--text); font-size:20px; font-weight:600; padding:0 4px; outline:none; min-width:80px; }
+  .box { width:22px; height:22px; border:1.5px solid var(--text); border-radius:5px; display:flex; align-items:center; justify-content:center; flex:none; cursor:pointer; font-weight:700; font-size:14px; transition:transform .12s; background:var(--bg); }
+  .box.done::after { content:'✓'; }
+  .box.pop { transform:scale(1.25); }
+  .pill { margin-left:auto; border:1.5px solid var(--chip); border-radius:16px; padding:4px 10px; font-family:'JetBrains Mono'; font-size:12px; cursor:pointer; white-space:nowrap; }
+  .tactic.off span:not(.pill) { color:var(--muted); } .tactic.off .pill { opacity:.35; }
+  .meter { font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); margin:10px 0 0; }
+  .building { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+  .bline { font-size:17px; opacity:0; transition:opacity .4s; } .bline.on { opacity:1; }
+  .timeline { display:flex; justify-content:space-between; font-family:'JetBrains Mono'; font-size:11px; color:var(--muted); margin-top:6px; }
+  .tl { height:3px; background:var(--track); border-radius:2px; margin-top:14px; position:relative; } .tl i { position:absolute; left:0; top:0; height:3px; width:4%; background:var(--fill); }
+  .hold .fillbar { position:absolute; left:0; top:0; bottom:0; width:0; background:#3A3A38; }
+  .hold span { position:relative; }
+  .reminder { border:1.5px solid var(--text); border-radius:10px; padding:14px 16px; margin-top:16px; }
+  .rrow { display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:15px; }
+  .time { border:none; background:var(--surface); border-radius:8px; padding:6px 10px; font:500 15px Inter; color:var(--text); }
+  .sheet { position:absolute; left:0; right:0; bottom:0; top:70px; background:var(--bg); border-radius:24px 24px 0 0; box-shadow:0 -10px 40px rgba(0,0,0,.18); padding:12px 24px 28px; display:flex; flex-direction:column; animation:up .45s cubic-bezier(.2,.9,.3,1); z-index:5; }
+  @keyframes up { from { transform:translateY(100%);} to { transform:none; } }
+  .grab { width:40px; height:5px; border-radius:3px; background:var(--track); margin:0 auto 6px; }
+  .dim { position:absolute; inset:0; background:rgba(0,0,0,.25); z-index:4; }
+  .toast { position:absolute; left:24px; right:24px; bottom:110px; background:var(--fill); color:var(--on); border-radius:10px; padding:12px 14px; font-size:14px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  .toast.on { opacity:1; }
+  .wf { display:flex; gap:14px; align-items:flex-start; padding:14px 0; border-bottom:1px solid var(--border); }
+  .wf .k { width:66px; flex:none; padding-top:4px; }
+  .wf b { display:block; font-size:17px; } .wf small { color:var(--sec); font-size:14px; }
+  .or { margin-top:14px; padding:12px 14px; border:1.5px dashed var(--chip); border-radius:10px; font-size:14px; color:var(--sec); cursor:pointer; line-height:1.4; }
+  .or.on { border-style:solid; border-color:var(--text); color:var(--text); }
+  .or b { color:var(--text); }
+  .new { display:inline-block; font-family:'JetBrains Mono'; font-size:10px; background:#111; color:#fff; border-radius:4px; padding:1px 5px; margin-left:6px; vertical-align:middle; }
+</style>
+</head>
+<body>
+
+<div class="side">
+  <h2>Onboarding · Prototyp v4</h2>
+  <p>Wieder alles antippbar. Neu gegenüber v3 <span class="new">NEU</span>:</p>
+  <ul style="padding-left:18px;margin:6px 0">
+    <li><b>„Damit du dranbleibst“ als eigenes Blatt</b> über Heute: große Überschrift, drei Zeiten zum Ändern, ein Knopf. Erst danach fragt iOS nach Mitteilungen.</li>
+  </ul>
+  <ol id="nav"></ol>
+  <div class="note">Schritte passen sich an: 1 Ziel = 4 Schritte, 3 Ziele = 6 Schritte.</div>
+</div>
+
+<div class="phone">
+  <div class="status"><span>9:41</span><span>●●●</span></div>
+  <div id="screens"></div>
+  <div class="toast" id="toast">Vibration + „Klick“ (auf dem iPhone)</div>
+</div>
+
+<script>
+const visionIdeas = ['Fit und voller Energie','Ruhig und fokussiert','Tue, was ich liebe','Arbeite 4 Stunden am Tag','Finanziell frei','Mein eigenes Business','Mehr Zeit für Familie','Gesund und schmerzfrei','Content Creator mit Reichweite','Reise, wann ich will','Lerne ständig Neues','Starke Beziehungen'];
+const goals = [
+  {t:'Sportlicher Körper', tags:['Fit und voller Energie','Gesund und schmerzfrei'], on:false, measures:[['10','Klimmzüge'],['5','kg abgenommen'],['85','cm Taille'],['5 km','in 25 Min.']], ms:[0],
+   tactics:[['Krafttraining','3× / Woche',true],['10.000 Schritte','täglich',true],['Protein zu jeder Mahlzeit','täglich',false],['Kein Zucker nach 18 Uhr','täglich',false]]},
+  {t:'Mehr Energie im Alltag', tags:['Fit und voller Energie'], on:false, measures:[['7','Std. Schlaf im Schnitt']], ms:[0],
+   tactics:[['Vor 23 Uhr ins Bett','täglich',true],['Kein Handy nach 22 Uhr','täglich',true],['Morgens 10 Min. raus','täglich',false]]},
+  {t:'Ruhiger Kopf', tags:['Ruhig und fokussiert'], on:false, measures:[], ms:[],
+   tactics:[['10 Min. meditieren','täglich',true],['Abends Tagebuch','3× / Woche',false],['Ein Tag ohne Social Media','1× / Woche',false]]},
+  {t:'Deep Work statt Ablenkung', tags:['Ruhig und fokussiert','Arbeite 4 Stunden am Tag'], on:false, measures:[['4','Std. Fokuszeit / Tag']], ms:[0],
+   tactics:[['Fokusblock ohne Handy','täglich',true],['Wochenplan am Sonntag','1× / Woche',true]]},
+  {t:'Nebenbusiness starten', tags:['Mein eigenes Business','Tue, was ich liebe','Finanziell frei'], on:false, measures:[['3','zahlende Kunden'],['1.000','€ Umsatz']], ms:[0],
+   tactics:[['2 Std. am Business','3× / Woche',true],['5 Leute ansprechen','1× / Woche',true]]},
+  {t:'3 Monatsgehälter Rücklage', tags:['Finanziell frei'], on:false, measures:[['3.000','€ gespart']], ms:[0],
+   tactics:[['Ausgaben eintragen','täglich',true],['Sparplan prüfen','1× / Woche',true]]},
+  {t:'Abends wirklich frei', tags:['Mehr Zeit für Familie','Arbeite 4 Stunden am Tag'], on:false, measures:[['5','Abende ohne Arbeit / Woche']], ms:[0],
+   tactics:[['Laptop um 18 Uhr zu','täglich',true],['Familienabend planen','1× / Woche',true]]},
+  {t:'1.000 Follower', tags:['Content Creator mit Reichweite'], on:false, measures:[['1.000','Follower'],['60','Posts']], ms:[0],
+   tactics:[['1 Post','täglich',true],['Ideen sammeln','2× / Woche',false]]},
+  {t:'Ein Buch pro Monat', tags:['Lerne ständig Neues'], on:false, measures:[['3','Bücher']], ms:[0], tactics:[['20 Seiten lesen','täglich',true]]},
+  {t:'Erste Reise allein planen', tags:['Reise, wann ich will'], on:false, measures:[['1','gebuchte Reise']], ms:[0], tactics:[['30 Min. Reiseplanung','1× / Woche',true]]},
+  {t:'Rücken ohne Schmerzen', tags:['Gesund und schmerzfrei'], on:false, measures:[], ms:[], tactics:[['Mobility 10 Min.','täglich',true],['Physio-Übungen','3× / Woche',true]]},
+  {t:'Wöchentliches Date', tags:['Starke Beziehungen','Mehr Zeit für Familie'], on:false, measures:[['10','Dates']], ms:[0], tactics:[['Date planen','1× / Woche',true]]},
+];
+picked = ['Fit und voller Energie','Ruhig und fokussiert'];
+goals[0].on = goals[1].on = goals[2].on = true;
+const rhythms = ['täglich','5× / Woche','3× / Woche','2× / Woche','1× / Woche'];
+let cur = 0; var picked;
+const chosen = () => goals.filter(g => g.on);
+// steps: 0 welcome, 1 vision, 2 goals, 3..(2+n) goal pages, then plan, then today
+function steps(){ const n = chosen().length; const s = [{k:'welcome'},{k:'vision'},{k:'goals'}]; chosen().forEach((g,i)=>s.push({k:'goal',g,i})); s.push({k:'plan'}); s.push({k:'today'}); return s; }
+function total(){ return steps().length - 2; } // counted steps: vision..plan
+function stepNo(i){ return i; } // vision = 1
+function topBar(i){ const t = total(); return `<div class="top"><span class="back" onclick="go(${i-1})">‹</span><div class="bars">${Array.from({length:t},(_,k)=>`<span class="${k<i?'done':''}"></span>`).join('')}</div><span class="count">${i} / ${t}</span></div>`; }
+function render(){
+  const s = steps()[cur]; let h = '';
+  if (s.k==='welcome') h = `
+    <div class="grow">
+      <div class="label" style="margin-top:28px">Ziele · 12-Week-Year</div>
+      <h1 style="font-size:40px;margin-top:14px">12 Wochen sind dein Jahr.</h1>
+      <p class="help">Ein Jahr ist zu lang, um den Überblick zu behalten. Deshalb scheitern die meisten Jahresvorsätze. 12 Wochen nicht: Du setzt dir wenige Ziele und tust jede Woche das, was dich weiterbringt.</p>
+      <div style="margin-top:22px">
+        <div class="wf"><span class="label k">Ziel</span><div><b>Sportlicher Körper</b><small>Was du in 12 Wochen schaffen willst</small></div></div>
+        <div class="wf"><span class="label k">Taktik</span><div><b>3× pro Woche Krafttraining</b><small>Was du dafür tust – das hast du in der Hand</small></div></div>
+        <div class="wf"><span class="label k">Heute</span><div style="display:flex;gap:10px;align-items:center"><div class="box done"></div><b>Krafttraining</b></div></div>
+      </div>
+      <p class="meter" style="margin-top:18px">≈ 3 Minuten · danach legst du sofort los</p>
+    </div>
+    <div class="btn" onclick="go(1)">Los geht’s</div>`;
+  if (s.k==='vision') h = topBar(1) + `
+    <div class="grow">
+      <h1>Wo willst du in 3 Jahren stehen?</h1>
+      <p class="help">Kein Ziel, ein Bild. Wofür machst du das alles?</p>
+      <div style="margin-top:18px"><textarea id="vision" rows="3" placeholder="Ich bin …">${vision}</textarea></div>
+      <div class="label" style="margin-top:16px">Ideen zum Antippen</div>
+      <div class="chips">${visionIdeas.map(v=>`<span class="chip ${picked.includes(v)?'on':''}" onclick="pickVision('${v}')">${v}</span>`).join('')}</div>
+    </div>
+    <div class="btn" onclick="saveVision();go(2)">Weiter</div>`;
+  if (s.k==='goals') { const c = chosen(), rest = goals.filter(g=>!g.on); h = topBar(2) + `
+    <div class="grow">
+      <h1>Was willst du in 12 Wochen schaffen?</h1>
+      <p class="help">Höchstens 3 Ziele. Weniger ist mehr.</p>
+      ${c.map((g,i)=>`<div class="card" style="display:flex;align-items:center;gap:12px"><span class="num">0${i+1}</span><span class="goal" style="flex:1">${g.t}</span><span style="cursor:pointer;color:var(--muted)" onclick="toggleGoal('${g.t}')">✕</span></div>`).join('')}
+      <div class="label" style="margin-top:20px">Passend zu deiner Vision</div>
+      ${rest.filter(g=>g.tags.some(t=>picked.includes(t))).map(g=>`<div class="row"><span class="plus" onclick="toggleGoal('${g.t}')">+</span><div><div>${g.t}</div><div style="font-size:12px;color:var(--muted);margin-top:2px">passt zu „${g.tags.find(t=>picked.includes(t))}“</div></div></div>`).join('') || '<p class="small" style="margin-top:8px">Wähl in der Vision ein paar Ideen, dann kommen hier passende Vorschläge.</p>'}
+      <div class="label" style="margin-top:18px">Weitere Ideen</div>
+      ${rest.filter(g=>!g.tags.some(t=>picked.includes(t))).slice(0,3).map(g=>`<div class="row"><span class="plus" onclick="toggleGoal('${g.t}')">+</span>${g.t}</div>`).join('')}
+      <div class="row" style="color:var(--muted);border:none"><span class="plus">+</span>Eigenes Ziel schreiben</div>
+    </div>
+    <div class="btn" onclick="go(3)">Weiter</div>`; }
+  if (s.k==='goal') { const g = s.g, i = s.i, n = chosen().length; h = topBar(3+i) + `
+    <div class="grow">
+      <div class="label" style="margin-top:16px">Ziel ${i+1} von ${n}</div>
+      <div class="goalhead">${g.t}</div>
+      <h3>Woran merkst du, dass du es geschafft hast?</h3>
+      ${g.ms.map(k=>`<div class="measure"><span class="small">Am Ende:</span><span class="field" contenteditable>${g.measures[k][0]}</span><span class="unit" contenteditable>${g.measures[k][1]}</span>${g.ms.length>1?`<span style="margin-left:auto;color:var(--muted);cursor:pointer" onclick="dropMeasure(${goals.indexOf(g)},${k})">✕</span>`:''}</div>`).join('')}
+      ${g.measures.filter((m,k)=>!g.ms.includes(k)).length && g.ms.length<3 ? `<div class="label" style="margin-top:14px">${g.ms.length ? '+ Weitere Kennzahl' : 'Vorschläge'}</div><div class="chips">${g.measures.map((m,k)=>g.ms.includes(k)?'':`<span class="chip" onclick="addMeasure(${goals.indexOf(g)},${k})">+ ${m[0]} ${m[1]}</span>`).join('')}</div>` : ''}
+      <div class="or ${g.ms.length===0?'on':''}" onclick="clearMeasures(${goals.indexOf(g)})"><b>Lässt sich nicht gut zählen?</b> Dann misst die App, an wie vielen Tagen du deine Taktiken schaffst. Geschafft bei <b>80 %</b>.</div>
+      <h3 style="margin-top:26px">Was tust du dafür?</h3>
+      <p class="small">Kreuz an, was du jede Woche machen willst. Den Rhythmus änderst du per Tipp.</p>
+      ${g.tactics.map((t,ti)=>`<div class="row tactic ${t[2]?'':'off'}"><div class="box ${t[2]?'done':''}" onclick="tog(${goals.indexOf(g)},${ti})"></div><span>${t[0]}</span><span class="pill" onclick="rhythm(${goals.indexOf(g)},${ti})">${t[1]}</span></div>`).join('')}
+      <div class="row" style="color:var(--muted);border:none"><span class="plus">+</span>Eigene Taktik</div>
+      <p class="meter">${meter()}</p>
+    </div>
+    <div class="btn" onclick="go(${cur+1})">${i+1<n ? 'Nächstes Ziel' : 'Plan erstellen'}</div>`; }
+  if (s.k==='plan') h = topBar(total()) + `
+    <div class="building" id="building">
+      <div class="bline">Vision festgehalten ✓</div>
+      <div class="bline">${chosen().length} Ziele messbar gemacht ✓</div>
+      <div class="bline">Taktiken auf 12 Wochen verteilt ✓</div>
+      <div class="bline">Woche 1 vorbereitet ✓</div>
+    </div>
+    <div class="grow" id="plan" style="display:none">
+      <h1>Dein Plan steht.</h1>
+      <p class="help" style="font-style:italic">„${vision || 'Ich bin fit und voller Energie, ruhig und fokussiert.'}“</p>
+      <div style="margin-top:12px">${chosen().map((g,i)=>`<div class="row" style="align-items:flex-start"><span class="num">0${i+1}</span><div style="flex:1"><div class="goal" style="font-size:16px">${g.t}</div><div style="font-size:13px;color:var(--muted);margin-top:3px">${g.tactics.filter(t=>t[2]).map(t=>t[0]+' · '+t[1]).join('  ·  ')}</div></div><span class="count">${g.ms.length ? g.ms.map(k=>g.measures[k].join(' ')).join(' · ') : '80 % der Tage'}</span></div>`).join('')}</div>
+      <div class="tl"><i></i></div>
+      <div class="timeline"><span>Heute · Startphase</span><span>Mo 19.10. · Woche 1</span><span>So 10.01.</span></div>
+    </div>
+    <div class="btn hold" id="hold" style="display:none"><div class="fillbar" id="fillbar"></div><span id="holdText">Gedrückt halten: Ich ziehe das durch</span></div>`;
+  if (s.k==='today') h = `
+    <div class="grow">
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><span style="font-size:13px;color:var(--muted)">Startphase / <b style="color:var(--text);font-weight:500">Heute</b></span><span class="count">noch 3 Tage bis Woche 1</span></div>
+      <h1 style="margin-top:14px">Fr, 16.10.</h1>
+            <div class="label" style="margin-top:22px;display:flex;justify-content:space-between"><span>Taktiken heute</span><span>${todayItems.filter(t=>t[1]).length} / ${todayItems.length}</span></div>
+      ${todayItems.map((t,i)=>`<div class="card" style="display:flex;align-items:center;gap:12px"><div class="box ${t[1]?'done':''}" id="tb${i}" onclick="tick(${i})"></div><span style="font-size:16px;${t[1]?'text-decoration:line-through;color:var(--muted)':''}">${t[0]}</span></div>`).join('')}
+    </div>
+    ${remindersDone ? '' : `<div class="dim"></div><div class="sheet">
+      <div class="grab"></div>
+      <div class="grow">
+        <div class="label" style="margin-top:22px">Letzter Schritt</div>
+        <h1 style="font-size:36px;margin-top:10px">Damit du dranbleibst.</h1>
+        <p class="help">Die meisten scheitern nicht am Ziel, sondern am Vergessen. Morgens erinnern wir dich ans Planen, abends an die Reflexion und sonntags an die Wochenplanung.</p>
+        <div style="margin-top:20px">
+          <div class="rrow" style="padding:14px 0"><div><b style="font-size:16px">Tag planen</b><div class="small">Jeden Morgen</div></div><input class="time" type="time" value="07:30"></div>
+          <div class="rrow" style="padding:14px 0"><div><b style="font-size:16px">Abendreflexion</b><div class="small">Jeden Abend</div></div><input class="time" type="time" value="21:00"></div>
+          <div class="rrow" style="padding:14px 0;border:none"><div><b style="font-size:16px">Wochenplanung</b><div class="small">Jeden Sonntag</div></div><input class="time" type="time" value="18:00"></div>
+        </div>
+        <p class="meter">Tipp auf eine Zeit, um sie zu ändern.</p>
+      </div>
+      <div class="btn" onclick="remind()">Erinnerungen einschalten</div>
+      <div class="btn ghost" onclick="remind()">Später</div>
+    </div>`}`;
+  document.getElementById('screens').innerHTML = `<section class="screen on">${h}</section>`;
+  const nav = steps().map((x,i)=>{ const name = x.k==='welcome'?'Willkommen':x.k==='vision'?'Vision':x.k==='goals'?'Ziele wählen':x.k==='goal'?'Ziel: '+x.g.t:x.k==='plan'?'Dein Plan + gedrückt halten':'Danach: Heute + Erinnerungen'; return `<li class="${i===cur?'on':''}" onclick="go(${i})">${name}</li>`; }).join('');
+  document.getElementById('nav').innerHTML = nav;
+  if (s.k==='plan') build();
+}
+let vision = 'Ich bin fit und voller Energie, ruhig und fokussiert', remindersDone = false;
+const todayItems = [['Krafttraining',false],['10.000 Schritte',false],['10 Min. meditieren',false]];
+function go(i){ if (i<0) return; saveVision(); cur = Math.min(i, steps().length-1); render(); }
+function saveVision(){ const v = document.getElementById('vision'); if (v) vision = v.value; }
+function pickVision(v){ saveVision(); if (picked.includes(v)) { picked = picked.filter(x=>x!==v); render(); return; } picked.push(v); vision = vision ? vision.replace(/[.\s]*$/,'') + ', ' + v.toLowerCase() : 'Ich bin ' + v.toLowerCase(); if (/^(tue|arbeite|reise|lerne)/i.test(v)) vision = vision.replace(', '+v.toLowerCase(), '. '+v); render(); }
+function toggleGoal(t){ const g = goals.find(x=>x.t===t); if (!g.on && chosen().length>=3) { alert('Höchstens 3 Ziele – nimm erst eins raus.'); return; } if (g.on && chosen().length===1) return; g.on=!g.on; render(); }
+function addMeasure(gi,k){ goals[gi].ms.push(k); render(); }
+function dropMeasure(gi,k){ goals[gi].ms = goals[gi].ms.filter(x=>x!==k); render(); }
+function clearMeasures(gi){ goals[gi].ms = []; render(); }
+function tog(g,t){ goals[g].tactics[t][2] = !goals[g].tactics[t][2]; render(); }
+function rhythm(g,t){ const r = goals[g].tactics[t]; r[1] = rhythms[(rhythms.indexOf(r[1])+1)%rhythms.length]; render(); }
+function meter(){ const n = chosen().flatMap(g=>g.tactics).filter(t=>t[2]).length; return 'Insgesamt ' + n + ' Taktiken · ' + (n<=6 ? 'gut machbar' : 'viel für den Anfang – lieber weniger, dafür durchziehen'); }
+function build(){
+  const b = document.getElementById('building'), lines = b.querySelectorAll('.bline');
+  lines.forEach((l,i)=>setTimeout(()=>l.classList.add('on'), 350*(i+1)));
+  setTimeout(()=>{ b.style.display='none'; document.getElementById('plan').style.display='block'; const h = document.getElementById('hold'); h.style.display='flex'; wireHold(h); }, 1900);
+}
+function wireHold(hold){ let t, start;
+  const startH = e => { e.preventDefault(); start = Date.now(); const f = document.getElementById('fillbar');
+    t = setInterval(()=>{ const p = Math.min(1,(Date.now()-start)/1500); f.style.width = (p*100)+'%';
+      if (p>=1){ clearInterval(t); document.getElementById('holdText').textContent='Los geht’s ✓'; setTimeout(()=>go(cur+1),700); } }, 16); };
+  const endH = () => { clearInterval(t); if (Date.now()-start < 1500) document.getElementById('fillbar').style.width='0'; };
+  hold.addEventListener('mousedown', startH); hold.addEventListener('touchstart', startH);
+  ['mouseup','mouseleave','touchend'].forEach(ev=>hold.addEventListener(ev, endH)); }
+function tick(i){ todayItems[i][1] = !todayItems[i][1]; render(); const b = document.getElementById('tb'+i); b.classList.add('pop'); setTimeout(()=>b.classList.remove('pop'),140);
+  if (todayItems[i][1]) { const t = document.getElementById('toast'); t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1200); } }
+function remind(){ remindersDone = true; render(); }
+render();
+</script>
+</body>
+</html>
