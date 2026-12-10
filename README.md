@@ -11,7 +11,7 @@ Eine kleine iPhone-App für Ziele im 12-Wochen-Rhythmus. Entstanden ist sie, wei
 
 ## Was die App macht
 
-Man schreibt eine Vision auf und wählt höchstens drei Ziele für zwölf Wochen. Jedes Ziel bekommt eine Kennzahl und ein paar Taktiken, also Dinge, die man regelmäßig tut. Morgens plant man den Tag, abends hakt man ab. Aus den Haken entsteht ein Wochenscore, und die Woche lässt sich als Bild für die Instagram-Story teilen.
+Man schreibt eine Vision auf und wählt höchstens drei Ziele für zwölf Wochen. Jedes Ziel bekommt eine Kennzahl und ein paar Taktiken, also Dinge, die man regelmäßig tut. Morgens plant man den Tag, abends hakt man ab. Aus den Haken entsteht ein Wochenscore.
 
 Die App erinnert morgens ans Planen und abends ans Abhaken. Sonntags kommt die Planung der nächsten Woche dran.
 
