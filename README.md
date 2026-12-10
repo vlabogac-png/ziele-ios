@@ -1,6 +1,6 @@
 # Ziele
 
-Eine kleine iPhone-App für Ziele im 12-Wochen-Rhythmus. Ich habe sie für mich selbst gebaut, weil mir Notion und Zettel auf Dauer zu umständlich waren. Seit Oktober 2026 läuft sie auf meinem iPhone.
+Eine kleine iPhone-App für Ziele im 12-Wochen-Rhythmus. Entstanden ist sie, weil Notion und Zettel für diese Methode auf Dauer zu umständlich waren. Seit Oktober 2026 ist die App im täglichen Einsatz.
 
 <p>
   <img src="bilder/heute.png" width="200" alt="Heute">
@@ -19,7 +19,7 @@ Beim Einrichten schlägt Apples KI direkt auf dem Gerät passende Ziele vor (Fou
 
 ## Technik
 
-SwiftUI und SwiftData für iOS 26. Die Logik für Wochen, Scores und Erinnerungen steckt im Swift-Paket `Packages/ZieleCore` und ist mit Tests abgedeckt. Das Xcode-Projekt entsteht mit XcodeGen aus `project.yml`. Programmiert habe ich mit Claude Code.
+SwiftUI und SwiftData für iOS 26. Die Logik für Wochen, Scores und Erinnerungen steckt im Swift-Paket `Packages/ZieleCore` und ist mit Tests abgedeckt. Das Xcode-Projekt entsteht mit XcodeGen aus `project.yml`. Programmiert wurde sie mit Claude Code.
 
 ## Starten
 
